@@ -1,5 +1,10 @@
 # WindowsでtorneをUSB接続し、TVTestで視聴する手順
 
+## 配布停止のお知らせ（2026-11-07）
+
+`torne_multi_tuner_Windows_amd64.zip` 内の `coax.exe` がMicrosoft Defenderで `Trojan:Win32/Wacatac.C!ml` として検出された報告を受け、該当Releaseを非公開にしました。原因と安全性は調査中です。以下に残っている同Releaseへのリンクは、現在のダウンロード案内ではありません。取得済みファイルは実行・復元・除外登録せず、Defenderの隔離・削除に従ってください。実行済みの場合は該当プログラムを終了し、Defenderを更新してフルスキャンしてください。
+
+
 対象：Sony **CECH-ZD1 J**、64bit版Windows、64bit版TVTest。最終更新：**2026-11-07**。
 
 配布済みバイナリを使うため、ソースコードのビルドは不要です。このページでは、USB接続、WinUSBドライバーの導入、受信ソフトの配置、チャンネル登録、問題の切り分けを順番に説明します。
