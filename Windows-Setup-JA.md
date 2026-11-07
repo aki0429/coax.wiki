@@ -1,6 +1,6 @@
 # WindowsでtorneをUSB接続し、TVTestで視聴する手順
 
-対象：Sony **CECH-ZD1 J**、64bit版Windows、64bit版TVTest。最終更新：**2026-10-30**。
+対象：Sony **CECH-ZD1 J**、64bit版Windows、64bit版TVTest。最終更新：**2026-11-07**。
 
 配布済みバイナリを使うため、ソースコードのビルドは不要です。このページでは、USB接続、WinUSBドライバーの導入、受信ソフトの配置、チャンネル登録、問題の切り分けを順番に説明します。
 
@@ -22,16 +22,20 @@ TVTestのソースや説明は[TVTestの開発元](https://github.com/DBCTRADO/T
 
 ## 2. ダウンロードするファイル
 
-[このフォークのRelease v0.1.1](https://github.com/aki0429/coax/releases/tag/v0.1.1)から、次の**2つ**をダウンロードします。
+[複数台対応Windowsセット](https://github.com/aki0429/coax/releases/tag/windows-multi-tuner-v0.1.2)から、[torne_multi_tuner_Windows_amd64.zip](https://github.com/aki0429/coax/releases/download/windows-multi-tuner-v0.1.2/torne_multi_tuner_Windows_amd64.zip)をダウンロードします。
 
-| ファイル | 用途 |
-| --- | --- |
-| [coax_Windows_amd64.zip](https://github.com/aki0429/coax/releases/download/v0.1.1/coax_Windows_amd64.zip) | 受信サービスの`coaxd.exe`、確認用の`coax.exe`、WinUSB導入用ファイルなど。 |
-| [BonDriver_coax_reconnect_Windows_amd64.zip](https://github.com/aki0429/coax/releases/download/v0.1.1/BonDriver_coax_reconnect_Windows_amd64.zip) | TVTest用の`BonDriver_coax.dll`、`BonDriver_coax.ini`のひな形、README、ライセンス、修正パッチ。 |
+この1つのZIPに、受信サービスの`coaxd.exe`、確認用`coax.exe`、`BonDriver_coax.dll`、INIひな形、WinUSB導入用ファイル、更新手順と検証結果をまとめています。右クリックして「すべて展開」してください。ZIP内から直接実行しないでください。
 
-どちらも、ZIPを右クリックして「すべて展開」してください。**ZIPを開いた中で、そのまま実行しないでください。**
+**2台目が使えない問題の対策には、coaxd.exeも更新してください。** 前回の`bondriver-v0.1.2`単体ZIPには、USB機器識別修正済みのcoaxdが入っていませんでした。既存のINI・チャンネル設定は保持します。
 
-「Source code (zip)」は開発用ソースです。上記の実行ファイル入りZIPとは異なります。
+「Source code (zip)」は開発用ソースであり、実行ファイル入りZIPとは異なります。
+
+### 2つのTVTestで複数台を同時利用する場合
+
+- 両方のTVTestが、同じ更新済みcoaxdへ接続するようにします。別フォルダーの古いcoaxdが先に起動していると、DLLを更新しても受信サービスの修正が使われません。
+- 個別の1台だけへ固定せず、下のINI例の`cech-zd1j:*`で複数台から選ぶ設定にします。
+- 録画・受信中でないときに両方のTVTestと利用中のcoaxdを終了し、実際に使うcoaxd.exe・DLLを更新してから起動し直します。
+- 実DLLを使った2プロセス同時利用の模擬試験には成功しています。実機複数台でのRF受信・長時間録画試験は未実施です。[詳細な設定と検証範囲](https://github.com/aki0429/coax/blob/windows-multi-tuner-v0.1.2/docs/boards/cech-zd1j-two-tvtests.md)も確認してください。
 
 ### 2026-10-30のINI同梱漏れの訂正
 
@@ -46,10 +50,10 @@ TVTestのソースや説明は[TVTestの開発元](https://github.com/DBCTRADO/T
 PowerShellでは、ダウンロードしたZIPのある場所で次を実行できます。
 
 ```powershell
-Get-FileHash .\BonDriver_coax_reconnect_Windows_amd64.zip -Algorithm SHA256
+Get-FileHash .\torne_multi_tuner_Windows_amd64.zip -Algorithm SHA256
 ```
 
-表示されたハッシュを、Releaseにある同名の`.zip.sha256`と比較します。coax本体のZIPは`checksums.sha256`内の該当行と比較してください。
+表示されたハッシュを、Releaseにある同名の`.zip.sha256`と比較します。展開後の各ファイルは、同梱の`SHA256SUMS.txt`にも記録しています。
 
 ## 3. USBとアンテナを接続する
 
@@ -65,7 +69,7 @@ torneのUSB識別子は **`VID_054C&PID_04B2`** です。表示名は導入済�
 ## 4. torneにWinUSBを割り当てる
 
 1. TVTestと、起動している`coaxd.exe`を終了します。
-2. 展開した`coax_Windows_amd64`側の **`driver\windows`** を開きます。
+2. 展開した`torne_multi_tuner_Windows_amd64`の **`driver\windows`** を開きます。
 3. **`cech-zd1j-winusb.inf`を`install-winusb.bat`へドラッグ＆ドロップ**します。
 4. スクリプトが管理者権限を要求するので、Windowsの確認画面で内容を確認して許可します。
 5. 導入結果を確認します。再起動が必要と表示された場合は、Windowsを再起動します。
@@ -93,14 +97,14 @@ driver\windows\
 ```text
 C:\TVTest\
   TVTest.exe                 ← 別途用意した64bit版TVTest
-  BonDriver_coax.dll         ← BonDriver修正版ZIPから
-  BonDriver_coax.ini         ← BonDriver修正版ZIPから
-  coaxd.exe                  ← coax本体ZIPから
+  BonDriver_coax.dll         ← 今回の更新セットから
+  BonDriver_coax.ini         ← 今回の更新セットから
+  coaxd.exe                  ← 今回の更新セットから
 ```
 
 この例では、4ファイルを同じフォルダーに置きます。`coaxd.exe`が同じ場所にあれば、必要時にBonDriverが自動で起動します。torne用の別途ファームウェアファイルは不要です。
 
-`coax.exe`と`fwextract.exe`は、TVTestで通常視聴するだけなら同じフォルダーへコピーする必要はありません。確認用の`coax.exe`は、展開先に残しておくと便利です。
+`coax.exe`は、TVTestで通常視聴するだけなら同じフォルダーへコピーする必要はありません。確認用の`coax.exe`は、展開先に残しておくと便利です。
 
 ### INIの名前と内容
 
